@@ -1,9 +1,11 @@
-# nn-training-optimization-lab
+# Measuring PyTorch training optimizations
 
 A hands-on [PyTorch](https://github.com/pytorch/pytorch) benchmark lab that **measures** the effect of classic
 neural-network training optimizations instead of just listing them. One small
 CNN, one synthetic dataset, one measurement harness -- and eight toggleable
 techniques, each printing a results table you can reproduce on any machine.
+
+[Run the project](#quick-start) · [Code map](#code-map)
 
 ## What and why
 
@@ -45,33 +47,26 @@ a small 2-core CPU box. `--full` raises sizes and budgets.
 
 | File | What it does |
 |---|---|
-| `benchmark.py` | CLI entry point: choose techniques, quick/full mode, device, seed; renders each `Result` as a table |
-| `harness.py` | Shared measurement kit: `BenchConfig`/`Result`, seeding, warmup+repeat timing with CUDA sync, the saved-activation-bytes memory proxy, deterministic batch streams, table printing |
-| `model.py` | `SmallCNN` -- plain Conv+ReLU blocks (deliberately no BatchNorm/Dropout so gradient-accumulation and checkpointing comparisons are exact), with optional `checkpoint_sequential` forward |
-| `data.py` | Synthetic dataset: per-class prototype images + noise (learnable, downloads nothing), float32 and uint8 variants, plus a `Dataset` whose per-item work is tunable |
-| `techniques/__init__.py` | Package contract: every module exposes `run(cfg) -> Result` |
-| `techniques/batch_size.py` | Train-step throughput vs batch size at a fixed total sample count |
-| `techniques/momentum.py` | SGD vs SGD+momentum vs AdamW on a fixed step budget with identical init and batch order |
-| `techniques/mixed_precision.py` | fp32 vs `torch.autocast` -- bfloat16 on CPU, float16+`GradScaler` on CUDA; degrades to a forward-only comparison where the ISA cannot train in bf16 |
-| `techniques/dataloader.py` | `num_workers` and `pin_memory` across light and heavy per-item work |
-| `techniques/grad_accumulation.py` | Micro-batch accumulation: measured gradient equivalence and activation-memory reduction |
-| `techniques/device_placement.py` | `torch.rand(n, device=dev)` vs create-then-move; the forced-copy row isolates the extra hop |
-| `techniques/int_transfer.py` | Move uint8 then normalise vs normalise then move float32: exact byte counts and copy-stage timings |
-| `techniques/activation_checkpointing.py` | `torch.utils.checkpoint.checkpoint_sequential`: activation bytes saved vs recompute time, plus a gradient-equality check |
-| `requirements.txt` | The single dependency: `torch>=2.2` (CPU build is enough) |
-| `.gitignore` | Caches, virtualenvs, checkpoints, results |
-| `README.md` | This file |
+| [`benchmark.py`](benchmark.py) | CLI entry point: choose techniques, quick/full mode, device, seed; renders each `Result` as a table |
+| [`harness.py`](harness.py) | Shared measurement kit: `BenchConfig`/`Result`, seeding, warmup+repeat timing with CUDA sync, the saved-activation-bytes memory proxy, deterministic batch streams, table printing |
+| [`model.py`](model.py) | `SmallCNN` -- plain Conv+ReLU blocks (deliberately no BatchNorm/Dropout so gradient-accumulation and checkpointing comparisons are exact), with optional `checkpoint_sequential` forward |
+| [`data.py`](data.py) | Synthetic dataset: per-class prototype images + noise (learnable, downloads nothing), float32 and uint8 variants, plus a `Dataset` whose per-item work is tunable |
+| [`techniques/__init__.py`](techniques/__init__.py) | Package contract: every module exposes `run(cfg) -> Result` |
+| [`techniques/batch_size.py`](techniques/batch_size.py) | Train-step throughput vs batch size at a fixed total sample count |
+| [`techniques/momentum.py`](techniques/momentum.py) | SGD vs SGD+momentum vs AdamW on a fixed step budget with identical init and batch order |
+| [`techniques/mixed_precision.py`](techniques/mixed_precision.py) | fp32 vs `torch.autocast` -- bfloat16 on CPU, float16+`GradScaler` on CUDA; degrades to a forward-only comparison where the ISA cannot train in bf16 |
+| [`techniques/dataloader.py`](techniques/dataloader.py) | `num_workers` and `pin_memory` across light and heavy per-item work |
+| [`techniques/grad_accumulation.py`](techniques/grad_accumulation.py) | Micro-batch accumulation: measured gradient equivalence and activation-memory reduction |
+| [`techniques/device_placement.py`](techniques/device_placement.py) | `torch.rand(n, device=dev)` vs create-then-move; the forced-copy row isolates the extra hop |
+| [`techniques/int_transfer.py`](techniques/int_transfer.py) | Move uint8 then normalise vs normalise then move float32: exact byte counts and copy-stage timings |
+| [`techniques/activation_checkpointing.py`](techniques/activation_checkpointing.py) | `torch.utils.checkpoint.checkpoint_sequential`: activation bytes saved vs recompute time, plus a gradient-equality check |
+| [`requirements.txt`](requirements.txt) | The single dependency: `torch>=2.2` (CPU build is enough) |
+| [`.gitignore`](.gitignore) | Caches, virtualenvs, checkpoints, results |
+| [`README.md`](README.md) | This file |
 
 ## How it fits together
 
-```mermaid
-flowchart LR
-    CLI[benchmark.py CLI] --> H[harness.py timing and memory utils]
-    H --> T[techniques - one module per optimization]
-    M[model.py SmallCNN] --> T
-    D[data.py synthetic dataset] --> T
-    T --> R[results tables on stdout]
-```
+![Measuring PyTorch training optimizations · Architecture and data flow](docs/architecture.svg)
 
 `benchmark.py` builds a `BenchConfig`, imports the requested technique
 modules, and prints the `Result` each one returns. Every technique reuses the
