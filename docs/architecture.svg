@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="919" height="475" viewBox="0 0 919 475" role="img" aria-labelledby="title description">
+  <title id="title">Measuring PyTorch training optimizations · Architecture and data flow</title>
+  <desc id="description">benchmark.py CLI → harness.py timing and memory utils. harness.py timing and memory utils → techniques - one module per optimization. model.py SmallCNN → techniques - one module per optimization. data.py synthetic dataset → techniques - one module per optimization. techniques - one module per optimization → results tables on stdout.</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-chip" class="glyph"><rect x="9" y="9" width="30" height="30" rx="5"/><path d="M17 17h14v14H17ZM17 3v6m14-6v6m-14 30v6m14-6v6M3 17h6m-6 14h6m30-14h6m-6 14h6"/></g>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-grid" class="glyph"><rect x="5" y="5" width="38" height="38" rx="5"/><path d="M5 17h38M5 30h38M18 5v38m13-38v38"/></g>
+    <g id="i-scale" class="glyph"><path d="M24 5v36m-10 1h20M6 12h36M10 12 2 29q8 10 16 0Zm28 0-8 17q8 10 16 0ZM2 29h16m12 0h16"/></g>
+    <g id="i-tune" class="glyph"><path d="M5 10h21m10 0h7M5 24h7m10 0h21M5 38h19m10 0h9"/><circle cx="31" cy="10" r="5"/><circle cx="17" cy="24" r="5"/><circle cx="29" cy="38" r="5"/></g>
+  </defs>
+  <rect x="1" y="1" width="917" height="473" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <g class="gray"><path d="M134,68.26 C134,77.73 134,88.27 134,98.55" class="edge-bg"/><path d="M134,68.26 C134,77.73 134,88.27 134,98.55" class="edge"/><polygon class="arrow" points="137.6,98.54 134,108.84 130.39,98.54"/></g>
+    <g class="gray"><path d="M224.41,189.49 C254.17,201.83 287.48,215.64 318.1,228.33" class="edge-bg"/><path d="M224.41,189.49 C254.17,201.83 287.48,215.64 318.1,228.33" class="edge"/><polygon class="arrow" points="319.27,224.92 327.4,232.19 316.51,231.58"/></g>
+    <g class="gray"><path d="M421,185.46 C421,196 421,207.9 421,219.39" class="edge-bg"/><path d="M421,185.46 C421,196 421,207.9 421,219.39" class="edge"/><polygon class="arrow" points="424.6,219.37 421,229.67 417.39,219.37"/></g>
+    <g class="gray"><path d="M635.92,185.46 C602.38,198.81 563.37,214.34 527.87,228.47" class="edge-bg"/><path d="M635.92,185.46 C602.38,198.81 563.37,214.34 527.87,228.47" class="edge"/><polygon class="arrow" points="529.52,231.69 518.62,232.15 526.85,224.99"/></g>
+    <g class="gray"><path d="M421,310.34 C421,320.06 421,330.65 421,340.81" class="edge-bg"/><path d="M421,310.34 C421,320.06 421,330.65 421,340.81" class="edge"/><polygon class="arrow" points="424.6,340.5 421,350.8 417.39,340.5"/></g>
+    <g class="ink"><rect class="node" x="18.5" y="0" width="231" height="68" rx="14"/><circle class="well" cx="49.5" cy="34" r="20"/><use xlink:href="#i-scale" transform="translate(36.3,20.8) scale(.55)"/><text x="155" y="40" class="main">benchmark.py CLI</text></g>
+    <g class="blue"><rect class="node" x="0" y="113" width="268" height="76" rx="14"/><circle class="well" cx="31" cy="151" r="20"/><use xlink:href="#i-code" transform="translate(17.8,137.8) scale(.55)"/><text x="155" y="145.5" class="main">harness.py timing and</text><text x="155" y="168.5" class="main">memory utils</text></g>
+    <g class="violet"><rect class="node" x="274.5" y="234" width="293" height="76" rx="14"/><circle class="well" cx="305.5" cy="272" r="20"/><use xlink:href="#i-tune" transform="translate(292.3,258.8) scale(.55)"/><text x="442" y="266.5" class="main">techniques - one module</text><text x="442" y="289.5" class="main">per optimization</text></g>
+    <g class="ink"><rect class="node" x="295" y="117" width="252" height="68" rx="14"/><circle class="well" cx="326" cy="151" r="20"/><use xlink:href="#i-chip" transform="translate(312.8,137.8) scale(.55)"/><text x="442" y="157" class="main">model.py SmallCNN</text></g>
+    <g class="ink"><rect class="node" x="573.5" y="117" width="293" height="68" rx="14"/><circle class="well" cx="604.5" cy="151" r="20"/><use xlink:href="#i-grid" transform="translate(591.3,137.8) scale(.55)"/><text x="741" y="157" class="main">data.py synthetic dataset</text></g>
+    <g class="ink"><rect class="node" x="281.5" y="355" width="279" height="68" rx="14"/><circle class="well" cx="312.5" cy="389" r="20"/><use xlink:href="#i-check" transform="translate(299.3,375.8) scale(.55)"/><text x="442" y="395" class="main">results tables on stdout</text></g>
+  </g>
+</svg>
